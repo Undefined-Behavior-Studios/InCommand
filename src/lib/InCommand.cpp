@@ -405,6 +405,8 @@ std::string CommandParser::GetHelpString(size_t commandBlockIndex) const
         else
             s << " <" << decl.GetName() << ">";
     }
+    if (!firstDecl->m_innerCommandOrder.empty())
+        s << (firstDecl->IsSubCommandRequired() ? " <command>" : " [<command>]");
 
     s << std::endl;
 
@@ -438,14 +440,14 @@ std::string CommandParser::GetHelpString(size_t commandBlockIndex) const
         }
     }
 
-    // Add inner command blocks (subcommands)
+    // Add inner command blocks (subcommands), each listed whether or not it has a description
     for (const auto& inner : firstDecl->m_innerCommandOrder)
     {
         const CommandDecl& innerDesc = *inner;
-        if (!innerDesc.GetDescription().empty())
-        {
+        if (innerDesc.GetDescription().empty())
+            optionDetailsRows.push_back({"  " + innerDesc.GetName(), {}});
+        else
             optionDetailsRows.push_back({"  " + innerDesc.GetName(), {innerDesc.GetDescription()}});
-        }
     }
 
     if (!optionDetailsRows.empty())

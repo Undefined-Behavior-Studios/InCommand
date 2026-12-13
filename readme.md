@@ -186,7 +186,7 @@ build.AddOption(OptionType::Variable, "target")
     .SetRequired();                                 // Missing option --target
 ```
 
-A required variable appears without brackets in the usage line: `--target <value>`.
+A required variable appears without brackets in the usage line: `--target <value>`. So does a required subcommand: a command with subcommands ends its usage line with `<command>` when one is required and `[<command>]` otherwise. Help lists every subcommand, by name alone when it has no description.
 
 An argument that names no subcommand, given to a command that has subcommands and no parameter left to take it, throws `SyntaxError::UnknownCommand`: `Unknown command 'biuld'`.
 
@@ -745,7 +745,7 @@ $ myapp --help
 
 My application
 
-Usage: myapp [--help]
+Usage: myapp [--help] [<command>]
   --help, -h                  Display comprehensive usage information and examples
   build                       Build the project
   test                        Run tests
@@ -1946,7 +1946,7 @@ std::ostringstream buf; parser.EnableAutoHelp("help", 'h', buf);
 Example outputs:
 ```
 myapp --help
-Usage: myapp [--help]
+Usage: myapp [--help] [<command>]
   --help, -h   Display comprehensive usage information and examples
   build        Build the project
   test         Run tests
@@ -1977,7 +1977,7 @@ Use cases:
 ### Context-Sensitive Examples
 ```
 myapp --help
-Usage: myapp [--help]
+Usage: myapp [--help] [<command>]
 ```
 ```
 myapp build --help

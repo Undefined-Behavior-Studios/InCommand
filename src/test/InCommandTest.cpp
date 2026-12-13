@@ -2392,7 +2392,7 @@ TEST(InCommand, HelpString_DeclarationOrder)
 
     const std::string expected =
         "Usage:\n"
-        "app [options] [--zeta] [--help] [--alpha] [--yankee <value>] [--bravo] <xray> <charlie>\n"
+        "app [options] [--zeta] [--help] [--alpha] [--yankee <value>] [--bravo] <xray> <charlie> [<command>]\n"
         "  --zeta                      Zeta\n"
         "  --help, -h                  Show context-sensitive help information\n"
         "  --alpha                     Alpha\n"
@@ -2403,6 +2403,42 @@ TEST(InCommand, HelpString_DeclarationOrder)
         "  whiskey                     Whiskey\n"
         "  delta                       Delta\n";
     EXPECT_EQ(parser.GetHelpString(), expected);
+}
+
+TEST(InCommand, HelpString_ListsSubCommandsWithoutDescription)
+{
+    // A subcommand without a description is still listed, by name alone, and the usage line
+    // shows that a subcommand may follow.
+    InCommand::CommandParser parser("app");
+    auto& root = parser.GetAppCommandDecl();
+    root.AddSubCommand("log");
+    root.AddSubCommand("run").SetDescription("Run it");
+
+    const char* argv[] = {"app"};
+    parser.ParseArgs(1, argv);
+
+    const std::string expected =
+        "Usage:\n"
+        "app [options] [<command>]\n"
+        "  log\n"
+        "  run                         Run it\n";
+    EXPECT_EQ(parser.GetHelpString(), expected);
+}
+
+TEST(InCommand, HelpString_RequiredSubCommandInUsage)
+{
+    // A command that requires a subcommand shows it without brackets in the usage line.
+    InCommand::CommandParser parser("app");
+    auto& root = parser.GetAppCommandDecl();
+    root.SetSubCommandRequired();
+    root.AddSubCommand("build").SetDescription("Build it");
+
+    std::ostringstream output;
+    parser.EnableAutoHelp("help", 'h', output);
+    const char* argv[] = {"app", "--help"};
+    parser.ParseArgs(2, argv);
+
+    EXPECT_NE(output.str().find("app [options] [--help] <command>\n"), std::string::npos) << output.str();
 }
 
 namespace
